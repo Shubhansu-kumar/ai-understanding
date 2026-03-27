@@ -17,7 +17,8 @@ Aur docs app ka frontend code `src/docs/` ke andar hai.
 
 ---
 
-## Quick Samajh
+<details open>
+  <summary>Quick Samajh</summary>
 
 Agar aap is repo ke technical flow me naye ho, to is project ko aise samjho:
 
@@ -32,9 +33,10 @@ Matlab:
 
 `Ye project notes ko ek structured website me badalta hai.`
 
----
+</details>
 
-## Project Kya Karta Hai
+<details>
+  <summary>Project Kya Karta Hai</summary>
 
 Ye app:
 
@@ -50,9 +52,10 @@ Example:
 - `ai-rag/README.md` app me `/ai-rag` ban jata hai
 - `ai-mcp-theory/01-mcp-client-basics.md` app me `/ai-mcp-theory/01-mcp-client-basics` ban jata hai
 
----
+</details>
 
-## Folder Overview
+<details>
+  <summary>Folder Overview</summary>
 
 ### Root Level
 
@@ -112,9 +115,10 @@ Important:
 
 Actual config file `vite.config.ts` hai, `vite.config.json` nahi.
 
----
+</details>
 
-## App Ka Real Working Flow
+<details>
+  <summary>App Ka Real Working Flow</summary>
 
 High-level flow:
 
@@ -125,14 +129,16 @@ High-level flow:
 5. `src/docs/DocsLayout.tsx` sidebar + header + page shell render karta hai
 6. `src/docs/MarkdownDocumentPage.tsx` active markdown page render karta hai
 7. `react-markdown` markdown ko page me convert karta hai
+8. `HashRouter` ki wajah se URLs `/#/` format me kaam karte hain, jo GitHub Pages ke liye useful hai
 
 Simple memory line:
 
 `Catalog sochta hai data kaisa hai, router sochta hai page kaunsa hai, React usko dikhata hai.`
 
----
+</details>
 
-## Scripts
+<details>
+  <summary>Scripts</summary>
 
 Ye scripts `package.json` ke `scripts` section me defined hain.
 
@@ -189,11 +195,12 @@ Seedha matlab:
 
 - build ke baad production jaisa version dekhne ke liye useful hai
 
----
+</details>
 
-## Important Config Files
+<details>
+  <summary>Important Config Files</summary>
 
-## `package.json`
+### `package.json`
 
 Purpose:
 
@@ -204,20 +211,20 @@ Purpose:
 
 Important keys:
 
-### `name`
+#### `name`
 
 Project ka naam.
 
-### `private`
+#### `private`
 
 Ye batata hai ki package npm par publish karne ke liye nahi hai.
 
-### `type: "module"`
+#### `type: "module"`
 
 Project modern ES module syntax use karta hai.
 Isliye `import/export` style chalti hai.
 
-### `scripts`
+#### `scripts`
 
 Ye ready-made commands hote hain jo baar-baar chalane padte hain:
 
@@ -226,19 +233,17 @@ Ye ready-made commands hote hain jo baar-baar chalane padte hain:
 - `lint`
 - `preview`
 
-### `dependencies`
+#### `dependencies`
 
 Ye runtime packages hote hain.
 Matlab app chalne ke liye actually chahiye.
 
-### `devDependencies`
+#### `devDependencies`
 
 Ye development-time tools hote hain.
 Matlab app banane, check karne, compile karne ke liye chahiye.
 
----
-
-## `eslint.config.js`
+### `eslint.config.js`
 
 Purpose:
 
@@ -252,16 +257,16 @@ Simple analogy:
 
 Current important parts:
 
-### `globalIgnores(['dist'])`
+#### `globalIgnores(['dist'])`
 
 `dist` folder ko lint mat karo.
 Kyuki wo generated output hota hai, handwritten source code nahi.
 
-### `files: ['**/*.{ts,tsx}']`
+#### `files: ['**/*.{ts,tsx}']`
 
 Sirf TypeScript aur React TypeScript files par ye rules apply honge.
 
-### `extends`
+#### `extends`
 
 Yahan multiple rule packs combine hote hain:
 
@@ -270,7 +275,7 @@ Yahan multiple rule packs combine hote hain:
 - `eslint-plugin-react-hooks` = React hooks ka sahi use ho raha hai ya nahi
 - `eslint-plugin-react-refresh` = Vite hot reload compatible patterns
 
-### `languageOptions`
+#### `languageOptions`
 
 Ye batata hai code kis environment ke liye likha gaya hai.
 
@@ -282,9 +287,7 @@ Matlab:
 - browser environment assume karo
 - modern JavaScript syntax samjho
 
----
-
-## `tsconfig.json`
+### `tsconfig.json`
 
 Purpose:
 
@@ -311,9 +314,7 @@ Matlab:
 
 Ye large ya structured projects me clean separation ke liye useful hota hai.
 
----
-
-## `tsconfig.app.json`
+### `tsconfig.app.json`
 
 Purpose:
 
@@ -326,15 +327,15 @@ Simple analogy:
 
 Important settings:
 
-### `include: ["src"]`
+#### `include: ["src"]`
 
 Sirf `src` folder ka code is config ke under aata hai.
 
-### `target: "ES2023"`
+#### `target: "ES2023"`
 
 Compiled code modern JavaScript level assume karta hai.
 
-### `lib: ["ES2023", "DOM", "DOM.Iterable"]`
+#### `lib: ["ES2023", "DOM", "DOM.Iterable"]`
 
 TypeScript ko batata hai ki browser APIs available hongi:
 
@@ -342,48 +343,46 @@ TypeScript ko batata hai ki browser APIs available hongi:
 - `document`
 - DOM methods
 
-### `module: "ESNext"`
+#### `module: "ESNext"`
 
 Modern module system use karo.
 
-### `types: ["vite/client"]`
+#### `types: ["vite/client"]`
 
 Vite-specific client-side types enable hoti hain.
 Jaise `import.meta`.
 
-### `jsx: "react-jsx"`
+#### `jsx: "react-jsx"`
 
 React JSX transform ke liye required setting.
 
-### `moduleResolution: "bundler"`
+#### `moduleResolution: "bundler"`
 
 TypeScript ko batata hai ki imports ko bundler-style resolve karna hai, plain Node style nahi.
 
-### `noEmit: true`
+#### `noEmit: true`
 
 TypeScript khud JS files output nahi banayega.
 Ye important hai because build output Vite banata hai, TypeScript nahi.
 
-### `strict: true`
+#### `strict: true`
 
 Ye strong safety mode hai.
 Common bugs aur missing types pakadne me help karta hai.
 
-### `noUnusedLocals` / `noUnusedParameters`
+#### `noUnusedLocals` / `noUnusedParameters`
 
 Unused variables aur parameters pakadta hai.
 
-### `noFallthroughCasesInSwitch`
+#### `noFallthroughCasesInSwitch`
 
 `switch` statement me accidental fallthrough rokti hai.
 
-### `noUncheckedSideEffectImports`
+#### `noUncheckedSideEffectImports`
 
 Potentially unsafe imports par better safety deta hai.
 
----
-
-## `tsconfig.node.json`
+### `tsconfig.node.json`
 
 Purpose:
 
@@ -396,19 +395,17 @@ Simple analogy:
 
 Important settings:
 
-### `types: ["node"]`
+#### `types: ["node"]`
 
 Node.js globals aur APIs ke types milte hain.
 
-### `include: ["vite.config.ts"]`
+#### `include: ["vite.config.ts"]`
 
 Abhi ye specifically `vite.config.ts` ke liye use ho raha hai.
 
 Baaki strict aur module-related rules mostly app config ke jaisi hi hain.
 
----
-
-## `vite.config.ts`
+### `vite.config.ts`
 
 Purpose:
 
@@ -422,6 +419,7 @@ Current config:
 
 ```ts
 export default defineConfig({
+  base: '/ai-understanding/',
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] })
@@ -431,7 +429,7 @@ export default defineConfig({
 
 Yahan do main cheezein ho rahi hain:
 
-### `react()`
+#### `react()`
 
 React support enable hota hai.
 
@@ -443,7 +441,7 @@ Iske bina:
 
 properly kaam nahi karega.
 
-### `babel({ presets: [reactCompilerPreset()] })`
+#### `babel({ presets: [reactCompilerPreset()] })`
 
 Ye React Compiler preset apply karta hai.
 
@@ -455,18 +453,20 @@ Important:
 
 - ye normal Vite template se thoda extra setup hai
 - is wajah se build/dev behavior thoda heavier ho sakta hai compared to bare minimum React setup
+- `base: '/ai-understanding/'` GitHub Pages ke liye important hai, taaki deployed app sahi asset paths use kare
 
----
+</details>
 
-## Packages Used
+<details>
+  <summary>Packages Used</summary>
 
 Ye section beginner-friendly language me batata hai ki har package kis kaam ka hai.
 
-## Runtime Dependencies
+### Runtime Dependencies
 
 Ye app chalne ke time chahiye hote hain.
 
-### `react`
+#### `react`
 
 UI banane ka main library.
 
@@ -474,7 +474,7 @@ Simple:
 
 `Page ke components banata hai.`
 
-### `react-dom`
+#### `react-dom`
 
 React components ko browser DOM me mount karta hai.
 
@@ -482,7 +482,7 @@ Simple:
 
 `React ko actual browser page par chipkata hai.`
 
-### `react-router-dom`
+#### `react-router-dom`
 
 Routing ke liye package.
 
@@ -490,8 +490,9 @@ Simple:
 
 - alag URLs ko alag pages se map karta hai
 - docs routes jaise `/ai-rag` aur `/ai-mcp-theory/...` isi se chalte hain
+- current app me `HashRouter` use ho raha hai, isliye public links `/#/` style me bante hain
 
-### `react-markdown`
+#### `react-markdown`
 
 Markdown content ko React components me render karta hai.
 
@@ -499,7 +500,7 @@ Simple:
 
 `# Heading` ko actual page heading me convert karta hai.
 
-### `remark-gfm`
+#### `remark-gfm`
 
 GitHub Flavored Markdown support.
 
@@ -513,11 +514,23 @@ jaise markdown features ko support karta hai.
 
 Without this, GitHub-style markdown ka kuch content sahi render nahi hota.
 
-## Dev Dependencies
+#### `rehype-raw`
+
+Markdown ke andar likha gaya raw HTML render karne deta hai.
+
+Is project me ye specially useful hai:
+
+- `<details>` / `<summary>` collapsible sections ke liye
+
+Without this:
+
+- README ke collapsible sections browser app me proper render nahi hote
+
+### Dev Dependencies
 
 Ye app banane, type-check karne, lint karne, aur build karne ke liye chahiye hote hain.
 
-### `vite`
+#### `vite`
 
 Dev server aur build tool.
 
@@ -526,11 +539,11 @@ Simple:
 - app ko fast run karta hai
 - final production build banata hai
 
-### `@vitejs/plugin-react`
+#### `@vitejs/plugin-react`
 
 Vite ke andar React support enable karta hai.
 
-### `typescript`
+#### `typescript`
 
 Type checking language/tool.
 
@@ -538,31 +551,31 @@ Simple:
 
 `JavaScript + extra safety`
 
-### `@types/react`
+#### `@types/react`
 
 React ke TypeScript types.
 
-### `@types/react-dom`
+#### `@types/react-dom`
 
 React DOM ke TypeScript types.
 
-### `@types/node`
+#### `@types/node`
 
 Node.js ke TypeScript types.
 
-### `eslint`
+#### `eslint`
 
 Linting engine.
 
-### `@eslint/js`
+#### `@eslint/js`
 
 Basic JavaScript lint rules ka official pack.
 
-### `typescript-eslint`
+#### `typescript-eslint`
 
 TypeScript ko ESLint ke saath kaam karata hai.
 
-### `eslint-plugin-react-hooks`
+#### `eslint-plugin-react-hooks`
 
 React hooks ka sahi use enforce karta hai.
 
@@ -570,29 +583,29 @@ Example:
 
 - hooks galat jagah use karne par warning / error de sakta hai
 
-### `eslint-plugin-react-refresh`
+#### `eslint-plugin-react-refresh`
 
 Vite hot reload compatible coding patterns check karta hai.
 
-### `globals`
+#### `globals`
 
 Predefined global variables list deta hai.
 
 Yahan browser globals ke liye use ho raha hai.
 
-### `@babel/core`
+#### `@babel/core`
 
 Babel ka core engine.
 
-### `@types/babel__core`
+#### `@types/babel__core`
 
 `@babel/core` ke TypeScript types.
 
-### `@rolldown/plugin-babel`
+#### `@rolldown/plugin-babel`
 
 Babel ko build pipeline ke saath integrate karta hai.
 
-### `babel-plugin-react-compiler`
+#### `babel-plugin-react-compiler`
 
 React Compiler support ke liye plugin.
 
@@ -600,9 +613,65 @@ Simple:
 
 - React code ko optimize karne ke special transform me help karta hai
 
----
+</details>
 
-## `src/docs/_sidebar.md` Kya Karta Hai
+<details>
+  <summary>GitHub Pages Deployment</summary>
+
+Is project me GitHub Pages deployment ke liye ye pieces important hain:
+
+### `HashRouter`
+
+App browser history router ke bajaye `HashRouter` use karta hai.
+
+Iska matlab:
+
+- links `/#/` style me bante hain
+- GitHub Pages par refresh / direct route open karne me kam problem hoti hai
+
+Example:
+
+`https://shubhansu-kumar.github.io/ai-understanding/#/ai-rag`
+
+### `vite.config.ts` ka `base`
+
+```ts
+base: '/ai-understanding/'
+```
+
+Ye batata hai ki app GitHub Pages par kis repo path ke under serve hoga.
+
+Agar ye galat ho to:
+
+- CSS load nahi hoga
+- JS load nahi hoga
+- deployed page blank lag sakta hai
+
+### GitHub Actions Workflow
+
+File:
+
+`/.github/workflows/deploy-pages.yml`
+
+Iska kaam:
+
+- repo push hone par app build karna
+- `dist/` folder ko GitHub Pages par deploy karna
+
+Simple line:
+
+`Ye workflow build aur deployment ko automatic banata hai.`
+
+### Public link format
+
+Is repo ke liye expected public base link:
+
+`https://shubhansu-kumar.github.io/ai-understanding/#/`
+
+</details>
+
+<details>
+  <summary>`src/docs/_sidebar.md` Kya Karta Hai</summary>
 
 Ye docs sidebar ka config file hai.
 
@@ -616,9 +685,10 @@ Simple line:
 
 `Ye batata hai ki left sidebar me kaunsa note kis order me dikhna chahiye.`
 
----
+</details>
 
-## Agar Naya Notes Folder Add Karna Ho
+<details>
+  <summary>Agar Naya Notes Folder Add Karna Ho</summary>
 
 Example:
 
@@ -641,9 +711,10 @@ Matlab:
 - `ai-agents/basics.md` chalega
 - `ai-agents/part-1/intro.md` automatically discover nahi hoga
 
----
+</details>
 
-## Important Reality Check
+<details>
+  <summary>Important Reality Check</summary>
 
 Ye project ab default Vite template nahi raha.
 
@@ -659,9 +730,10 @@ Matlab:
 
 `Ye ab ek real docs app hai, sirf starter template nahi.`
 
----
+</details>
 
-## Quick Memory Summary
+<details>
+  <summary>Quick Memory Summary</summary>
 
 - `package.json` = project ka control room
 - `eslint.config.js` = code grammar checker
@@ -672,9 +744,10 @@ Matlab:
 - `src/docs/` = docs app ka main feature
 - `src/docs/_sidebar.md` = sidebar order config
 
----
+</details>
 
-## Commands Recap
+<details>
+  <summary>Commands Recap</summary>
 
 ```bash
 npm install
@@ -684,9 +757,10 @@ npm run build
 npm run preview
 ```
 
----
+</details>
 
-## Quick Start Samajh
+<details>
+  <summary>Quick Start Samajh</summary>
 
 Sabse pehle ye samjho:
 
@@ -697,3 +771,5 @@ Sabse pehle ye samjho:
 5. TypeScript aur ESLint ensure karte hain ki code controlled rahe
 
 Bas itna samajh aagaya, to poora project high-level par samajh aa gaya.
+
+</details>

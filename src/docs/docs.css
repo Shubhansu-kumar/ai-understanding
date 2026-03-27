@@ -351,6 +351,50 @@
   border-top: 1px solid var(--line);
 }
 
+.markdown-body details {
+  margin: 0 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(66, 185, 131, 0.03);
+  overflow: hidden;
+}
+
+.markdown-body summary {
+  padding: 14px 16px;
+  cursor: pointer;
+  font-family: var(--heading);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink);
+  list-style: none;
+}
+
+.markdown-body summary::-webkit-details-marker {
+  display: none;
+}
+
+.markdown-body summary::before {
+  content: '+';
+  display: inline-flex;
+  width: 1.2rem;
+  margin-right: 6px;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.markdown-body details[open] summary::before {
+  content: '-';
+}
+
+.markdown-body details > :not(summary) {
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+.markdown-body details > :last-child {
+  margin-bottom: 16px;
+}
+
 .markdown-body ul,
 .markdown-body ol {
   padding-left: 1.35rem;

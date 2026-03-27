@@ -15,7 +15,8 @@ Ye `README.md` maintainers ke liye hai. Ye rendered note content ka part nahi ha
 
 ---
 
-## High-Level Flow
+<details open>
+  <summary>High-Level Flow</summary>
 
 1. `catalog.ts` markdown files discover karta hai aur routes, titles, sidebar items, aur reading metadata ka catalog banata hai.
 2. `DocsRouter.tsx` us catalog ko React Router ke saath wire karta hai.
@@ -28,9 +29,10 @@ Ye `README.md` maintainers ke liye hai. Ye rendered note content ka part nahi ha
 6. `components/MarkdownArticle.tsx` markdown render karta hai custom link aur heading behavior ke saath.
 7. `components/DocumentRail.tsx` document metadata, summary text, aur "On This Page" navigation render karta hai.
 
----
+</details>
 
-## File Map
+<details>
+  <summary>File Map</summary>
 
 ### Top-Level Files
 
@@ -164,9 +166,10 @@ Purpose:
 
 Ye mainly isliye hai taaki multiple components me route lookup duplicate na ho.
 
----
+</details>
 
-## `components/`
+<details>
+  <summary><code>components/</code></summary>
 
 ### `components/MarkdownArticle.tsx`
 
@@ -195,9 +198,10 @@ Non-obvious behavior:
 
 - section buttons generated `h2` ids par scroll karte hain, isliye ye component `lib/markdownComponents.tsx` ke heading-id injection par depend karta hai
 
----
+</details>
 
-## `lib/`
+<details>
+  <summary><code>lib/</code></summary>
 
 ### `lib/documentPresentation.ts`
 
@@ -256,9 +260,10 @@ Non-simple logic:
 
 Agar markdown links kabhi sahi route na karein, debugging yahin se start karo.
 
----
+</details>
 
-## Important Constraints
+<details>
+  <summary>Important Constraints</summary>
 
 ### Discovery Scope
 
@@ -291,9 +296,10 @@ HIDDEN_DOC_SOURCE_PATHS
 
 ye `catalog.ts` ke andar hai.
 
----
+</details>
 
-## Safe Extension Guide
+<details>
+  <summary>Safe Extension Guide</summary>
 
 ### Naya top-level docs folder add karna ho
 
@@ -325,9 +331,10 @@ Ye files saath me check karo:
 
 Ye files define karti hain ki markdown files routes kaise banti hain aur markdown links app ke andar kaise resolve hote hain.
 
----
+</details>
 
-## Recommended Rule of Thumb
+<details>
+  <summary>Recommended Rule of Thumb</summary>
 
 - agar logic discovered markdown data ke baare me hai, to use `catalog.ts` ya `lib/pathUtils.ts` me rakho
 - agar logic display-ready text ya headings ke baare me hai, to use `lib/documentPresentation.ts` me rakho
@@ -335,3 +342,5 @@ Ye files define karti hain ki markdown files routes kaise banti hain aur markdow
 - agar logic mostly UI hai, to use `components/` ya small top-level page components me rakho
 
 Ye split docs module ko grow hone par bhi readable rakhta hai.
+
+</details>
