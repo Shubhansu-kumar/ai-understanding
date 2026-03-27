@@ -1,0 +1,82 @@
+:root {
+  --bg: #ffffff;
+  --sidebar-bg: #f8f8f8;
+  --surface: #ffffff;
+  --line: #e5e7eb;
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --accent: #42b983;
+  --accent-strong: #2d9368;
+  --code-bg: #f3f4f6;
+  --pre-bg: #1f2937;
+  --pre-ink: #f9fafb;
+
+  --sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --heading: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --mono: 'SFMono-Regular', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+
+  color-scheme: light;
+  font: 16px/1.7 var(--sans);
+  color: var(--muted);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+}
+
+body,
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+p {
+  margin: 0;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+}
+
+a {
+  color: inherit;
+}
+
+@media (max-width: 1024px) {
+  :root {
+    font-size: 16px;
+  }
+}
