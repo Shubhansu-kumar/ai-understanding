@@ -126,10 +126,11 @@ High-level flow:
 2. `src/docs/catalog.ts` markdown files discover karta hai
 3. `src/docs/_sidebar.md` se sidebar order read hota hai
 4. `src/docs/DocsRouter.tsx` routes setup karta hai
-5. `src/docs/DocsLayout.tsx` sidebar + header + page shell render karta hai
-6. `src/docs/MarkdownDocumentPage.tsx` active markdown page render karta hai
-7. `react-markdown` markdown ko page me convert karta hai
-8. `HashRouter` ki wajah se URLs `/#/` format me kaam karte hain, jo GitHub Pages ke liye useful hai
+5. `src/docs/DocsLanguage.tsx` selected docs language ko hold karta hai
+6. `src/docs/DocsLayout.tsx` sidebar + header + page shell render karta hai
+7. `src/docs/MarkdownDocumentPage.tsx` active markdown page render karta hai
+8. `react-markdown` markdown ko page me convert karta hai
+9. `HashRouter` ki wajah se URLs `/#/` format me kaam karte hain, jo GitHub Pages ke liye useful hai
 
 Simple memory line:
 
@@ -653,14 +654,110 @@ File:
 
 `/.github/workflows/deploy-pages.yml`
 
-Iska kaam:
+Is workflow ka kaam:
 
-- repo push hone par app build karna
-- `dist/` folder ko GitHub Pages par deploy karna
+- `main` branch par push hote hi build chalana
+- zarurat pade to Actions tab se manual run allow karna
+- app ka production output `dist/` me banana
+- us `dist/` output ko GitHub Pages par publish karna
+
+Is file ka real flow:
+
+#### `on`
+
+```yml
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+```
+
+Matlab workflow 2 tareeke se start ho sakta hai:
+
+- `main` par code push hone par
+- manually `Run workflow` button se
+
+#### `permissions`
+
+```yml
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+```
+
+Seedha matlab:
+
+- repo code read kar sakta hai
+- GitHub Pages par deploy likh sakta hai
+- GitHub Pages deploy ke liye required auth token use kar sakta hai
+
+#### `concurrency`
+
+```yml
+concurrency:
+  group: pages
+  cancel-in-progress: true
+```
+
+Matlab agar ek naya deploy start ho jaye, to purana running Pages deploy cancel ho sakta hai.
+Ye duplicate / race-condition type deploys se bachata hai.
+
+#### `jobs.build`
+
+Ye pehla job hai.
+Iska kaam app ko ready karna hai.
+
+Iske andar ye steps hote hain:
+
+- `actions/checkout@v4`
+  - repo ka code runner machine par laata hai
+- `actions/setup-node@v4`
+  - Node.js install/setup karta hai
+- `npm ci`
+  - `package-lock.json` ke exact versions ke saath dependencies install karta hai
+- `npm run build`
+  - Vite + TypeScript build chala kar `dist/` banata hai
+- `actions/configure-pages@v5`
+  - GitHub Pages environment ko deploy ke liye prepare karta hai
+- `actions/upload-pages-artifact@v3`
+  - built `dist/` folder ko next job ke liye artifact ke roop me upload karta hai
 
 Simple line:
 
-`Ye workflow build aur deployment ko automatic banata hai.`
+`build job website banata hai.`
+
+#### `jobs.deploy`
+
+Ye doosra job hai.
+Ye tabhi chalega jab build job pass ho jaye.
+
+Important line:
+
+```yml
+needs: build
+```
+
+Matlab:
+
+- pehle `build`
+- phir `deploy`
+
+Is job me `actions/deploy-pages@v4` uploaded artifact ko actual GitHub Pages site par publish karta hai.
+
+Simple line:
+
+`deploy job built website ko internet par daalta hai.`
+
+#### Actions UI me "2" ka kya matlab hota hai
+
+Do alag cheezein hoti hain:
+
+- `2 jobs` = `build` aur `deploy`
+- `2 workflow runs` = workflow history me do baar run hua
+
+Matlab same file ek se zyada baar chal sakti hai, isliye run count badhta hai.
 
 ### Public link format
 
@@ -684,6 +781,30 @@ Iska kaam:
 Simple line:
 
 `Ye batata hai ki left sidebar me kaunsa note kis order me dikhna chahiye.`
+
+</details>
+
+<details>
+  <summary>Bilingual Docs Kaise Kaam Karte Hain</summary>
+
+Docs app ab optional Hinglish / English content switch support karta hai.
+
+Naming convention:
+
+- `file.md` = default Hinglish variant
+- `file.en.md` = optional English variant
+
+Examples:
+
+- `ai-rag/README.md`
+- `ai-rag/README.en.md`
+
+App behavior:
+
+- route same rehta hai
+- sidebar me ek hi item dikhta hai
+- header toggle se content language switch hoti hai
+- agar English variant missing ho to app Hinglish fallback dikhata hai
 
 </details>
 

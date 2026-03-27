@@ -1,4 +1,9 @@
-import type { MarkdownDoc, SidebarItem } from './types'
+import {
+  DEFAULT_DOCS_LANGUAGE,
+  type DocsLanguage,
+  type MarkdownDoc,
+  type SidebarItem,
+} from './types'
 import {
   expandTabs,
   humanizePathSegment,
@@ -10,11 +15,13 @@ import {
 } from './lib/pathUtils'
 
 type MarkdownModules = Record<string, string>
+type MarkdownDocVariants = Partial<Record<DocsLanguage, MarkdownDoc>>
 
 type MarkdownCatalog = {
   defaultDoc: MarkdownDoc | null
   docs: MarkdownDoc[]
   docsByRoute: Map<string, MarkdownDoc>
+  docVariantsByRoute: Map<string, MarkdownDocVariants>
   orderedDocs: MarkdownDoc[]
   sidebarItems: SidebarItem[]
 }
@@ -47,8 +54,23 @@ export const markdownDocs = markdownCatalog.docs
 export const sidebarItems = markdownCatalog.sidebarItems
 export const defaultMarkdownDoc = markdownCatalog.defaultDoc
 
-export function findMarkdownDocByRoute(route: string) {
-  return markdownCatalog.docsByRoute.get(normalizeRoute(route)) ?? null
+export function findMarkdownDocByRoute(
+  route: string,
+  language: DocsLanguage = DEFAULT_DOCS_LANGUAGE,
+) {
+  const normalizedRoute = normalizeRoute(route)
+  const variants = markdownCatalog.docVariantsByRoute.get(normalizedRoute)
+
+  if (!variants) {
+    return null
+  }
+
+  return (
+    variants[language] ??
+    variants[DEFAULT_DOCS_LANGUAGE] ??
+    Object.values(variants)[0] ??
+    null
+  )
 }
 
 export function findAdjacentDocs(route: string) {
@@ -86,16 +108,23 @@ function buildMarkdownCatalog(
   modules: MarkdownModules,
   sidebarSource: string | null,
 ): MarkdownCatalog {
-  const docs = Object.entries(modules)
+  const rawDocs = Object.entries(modules)
     .filter(([sourcePath]) => !sourcePath.endsWith('/_sidebar.md'))
     .map(([sourcePath, content]) => createMarkdownDoc(sourcePath, content))
-    .filter((doc) => !HIDDEN_DOC_SOURCE_PATHS.has(doc.sourcePath))
+    .filter((doc) => !HIDDEN_DOC_SOURCE_PATHS.has(doc.canonicalSourcePath))
     .sort((left, right) =>
-      left.displayPath.localeCompare(right.displayPath, undefined, {
+      left.canonicalSourcePath.localeCompare(right.canonicalSourcePath, undefined, {
         numeric: true,
       }),
     )
 
+  const docsWithLanguages = attachAvailableLanguages(rawDocs)
+  const docVariantsByRoute = buildDocVariantsByRoute(docsWithLanguages)
+  const docs = selectPrimaryDocs(docVariantsByRoute).sort((left, right) =>
+    left.displayPath.localeCompare(right.displayPath, undefined, {
+      numeric: true,
+    }),
+  )
   const docsByRoute = new Map(docs.map((doc) => [doc.route, doc]))
   const sidebarItems = sidebarSource
     ? parseSidebar(sidebarSource, docsByRoute)
@@ -111,6 +140,7 @@ function buildMarkdownCatalog(
     defaultDoc: orderedDocs[0] ?? docsByRoute.get('/ai-rag') ?? docs[0] ?? null,
     docs,
     docsByRoute,
+    docVariantsByRoute,
     orderedDocs,
     sidebarItems,
   }
@@ -118,19 +148,75 @@ function buildMarkdownCatalog(
 
 function createMarkdownDoc(sourcePath: string, content: string): MarkdownDoc {
   const relativePath = sourcePath.replace(/^(\.\.\/)+/, '')
-  const pathSegments = relativePath.split('/')
+  const { canonicalSourcePath, language } = parseDocVariant(relativePath)
+  const pathSegments = canonicalSourcePath.split('/')
   const sectionId = pathSegments.length > 1 ? pathSegments[0] : 'root'
 
   return {
+    availableLanguages: [],
+    canonicalSourcePath,
     content,
-    displayPath: relativePath,
-    isIndex: relativePath === 'README.md' || relativePath.endsWith('/README.md'),
+    displayPath: canonicalSourcePath,
+    isIndex:
+      canonicalSourcePath === 'README.md' ||
+      canonicalSourcePath.endsWith('/README.md'),
+    language,
     readingMinutes: estimateReadingMinutes(content),
-    route: toRouteFromSourcePath(relativePath),
+    route: toRouteFromSourcePath(canonicalSourcePath),
     sectionId,
     sourcePath: relativePath,
-    title: extractTitle(content, relativePath),
+    title: extractTitle(content, canonicalSourcePath),
   }
+}
+
+function attachAvailableLanguages(docs: MarkdownDoc[]) {
+  const languagesByRoute = docs.reduce((routeLanguages, doc) => {
+    const existingLanguages = routeLanguages.get(doc.route)
+
+    if (existingLanguages) {
+      if (!existingLanguages.includes(doc.language)) {
+        existingLanguages.push(doc.language)
+      }
+
+      return routeLanguages
+    }
+
+    routeLanguages.set(doc.route, [doc.language])
+    return routeLanguages
+  }, new Map<string, DocsLanguage[]>())
+
+  return docs.map((doc) => ({
+    ...doc,
+    availableLanguages: [...(languagesByRoute.get(doc.route) ?? [])].sort(
+      compareLanguagePriority,
+    ),
+  }))
+}
+
+function buildDocVariantsByRoute(docs: MarkdownDoc[]) {
+  return docs.reduce((variantsByRoute, doc) => {
+    const existingVariants = variantsByRoute.get(doc.route)
+
+    if (existingVariants) {
+      existingVariants[doc.language] = doc
+      return variantsByRoute
+    }
+
+    variantsByRoute.set(doc.route, {
+      [doc.language]: doc,
+    })
+
+    return variantsByRoute
+  }, new Map<string, MarkdownDocVariants>())
+}
+
+function selectPrimaryDocs(docVariantsByRoute: Map<string, MarkdownDocVariants>) {
+  return Array.from(docVariantsByRoute.values())
+    .map(
+      (variants) =>
+        variants[DEFAULT_DOCS_LANGUAGE] ?? Object.values(variants)[0] ?? null,
+    )
+    .filter((doc): doc is MarkdownDoc => Boolean(doc))
 }
 
 function parseSidebar(
@@ -309,4 +395,37 @@ function estimateReadingMinutes(content: string) {
     .filter(Boolean).length
 
   return Math.max(1, Math.ceil(wordCount / 180))
+}
+
+function parseDocVariant(relativePath: string): {
+  canonicalSourcePath: string
+  language: DocsLanguage
+} {
+  if (relativePath.endsWith('.en.md')) {
+    return {
+      canonicalSourcePath: relativePath.replace(/\.en\.md$/i, '.md'),
+      language: 'english' as const,
+    }
+  }
+
+  return {
+    canonicalSourcePath: relativePath,
+    language: DEFAULT_DOCS_LANGUAGE,
+  }
+}
+
+function compareLanguagePriority(left: DocsLanguage, right: DocsLanguage) {
+  if (left === right) {
+    return 0
+  }
+
+  if (left === DEFAULT_DOCS_LANGUAGE) {
+    return -1
+  }
+
+  if (right === DEFAULT_DOCS_LANGUAGE) {
+    return 1
+  }
+
+  return left.localeCompare(right)
 }

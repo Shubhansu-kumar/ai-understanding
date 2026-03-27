@@ -1,7 +1,12 @@
+import { DocsLanguageProvider } from './docs/DocsLanguage'
 import { DocsRouter } from './docs/DocsRouter'
 
 function App() {
-  return <DocsRouter />
+  return (
+    <DocsLanguageProvider>
+      <DocsRouter />
+    </DocsLanguageProvider>
+  )
 }
 
 export default App

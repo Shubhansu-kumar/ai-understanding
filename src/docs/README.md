@@ -21,13 +21,15 @@ Ye `README.md` maintainers ke liye hai. Ye rendered note content ka part nahi ha
 1. `catalog.ts` markdown files discover karta hai aur routes, titles, sidebar items, aur reading metadata ka catalog banata hai.
 2. `DocsRouter.tsx` us catalog ko React Router ke saath wire karta hai.
 3. `DocsLayout.tsx` app shell render karta hai: left me sidebar, right me header + document panel.
-4. `useActiveMarkdownDoc.ts` current route ko active markdown document se map karta hai.
-5. `MarkdownDocumentPage.tsx` current page ko compose karta hai:
+4. `DocsLanguage.tsx` selected docs language ko globally hold karta hai.
+5. `useDocsLanguage.ts` components ko current language preference access karne deta hai.
+6. `useActiveMarkdownDoc.ts` current route ko active markdown document se map karta hai.
+7. `MarkdownDocumentPage.tsx` current page ko compose karta hai:
    - rendered markdown article
    - right-side summary rail
    - previous / next pagination
-6. `components/MarkdownArticle.tsx` markdown render karta hai custom link aur heading behavior ke saath.
-7. `components/DocumentRail.tsx` document metadata, summary text, aur "On This Page" navigation render karta hai.
+8. `components/MarkdownArticle.tsx` markdown render karta hai custom link aur heading behavior ke saath.
+9. `components/DocumentRail.tsx` document metadata, summary text, aur "On This Page" navigation render karta hai.
 
 </details>
 
@@ -61,9 +63,31 @@ Jab overall app structure change karna ho tab is file ko touch karo, document-le
 Purpose:
 
 - top sticky header render karta hai
-- breadcrumb-jaisa path aur read-time metadata dikhata hai
+- breadcrumb-jaisa path, read-time metadata, aur language toggle dikhata hai
 
 Logic simple hai. Zyada formatting ka kaam `lib/documentPresentation.ts` me delegated hai.
+
+#### `DocsLanguage.tsx`
+
+Purpose:
+
+- selected docs language ko global state me rakhna
+- user preference ko `localStorage` me persist karna
+- poore docs app me same language preference apply karna
+
+Important behavior:
+
+- default language `hinglish` hai
+- selected page ki translation missing ho to fallback content dikhaya jata hai
+
+#### `docsLanguageContext.ts`
+
+Purpose:
+
+- shared React context define karta hai
+- provider aur hook ke beech clean boundary rakhta hai
+
+Ye file intentionally alag rakhi gayi hai taaki Fast Refresh lint rule satisfy ho aur `DocsLanguage.tsx` component-focused rahe.
 
 #### `DocsSidebar.tsx`
 
@@ -113,6 +137,7 @@ Purpose:
 - docs app ka core data layer
 - `import.meta.glob` ke through markdown files discover karta hai
 - `MarkdownDoc` objects create karta hai
+- optional translation variants ko same route ke under group karta hai
 - `src/docs/_sidebar.md` parse karta hai
 - ye sab build karta hai:
   - route lookup
@@ -127,6 +152,10 @@ Non-simple logic:
 - `import.meta.glob('../../*.md', '../../*/*.md')` sirf ye discover karta hai:
   - repo root ke markdown files
   - repo root ke first-level folders ke andar ke markdown files
+- translation naming convention:
+  - `file.md` = Hinglish/default variant
+  - `file.en.md` = English variant
+  - dono same route share karte hain
 - `src/docs/_sidebar.md` optional hai:
   - agar present ho to wahi sidebar order define karta hai
   - agar missing ho to sidebar discovered docs se generate hota hai
@@ -154,6 +183,7 @@ Purpose:
 
 - shared docs module types
 - abhi ye hold karta hai:
+  - `DocsLanguage`
   - `MarkdownDoc`
   - `DocumentSection`
   - `SidebarItem`
@@ -165,6 +195,15 @@ Purpose:
 - chhota sa hook jo current router path ko active markdown doc se map karta hai
 
 Ye mainly isliye hai taaki multiple components me route lookup duplicate na ho.
+Ye current selected language bhi read karta hai, isliye same route par language-specific doc variant mil sakta hai.
+
+#### `useDocsLanguage.ts`
+
+Purpose:
+
+- language context ko safely read karne ke liye dedicated hook
+
+Ye file chhoti hai, but important hai kyunki components ko context import details se decouple rakhti hai.
 
 </details>
 
@@ -197,6 +236,13 @@ Purpose:
 Non-obvious behavior:
 
 - section buttons generated `h2` ids par scroll karte hain, isliye ye component `lib/markdownComponents.tsx` ke heading-id injection par depend karta hai
+
+### `components/DocsLanguageToggle.tsx`
+
+Purpose:
+
+- Hinglish / English switch UI render karta hai
+- header ko presentational toggle deta hai
 
 </details>
 
@@ -295,6 +341,24 @@ HIDDEN_DOC_SOURCE_PATHS
 ```
 
 ye `catalog.ts` ke andar hai.
+
+### Translation Files
+
+Optional translation add karni ho to same file ka `.en.md` variant banao.
+
+Examples:
+
+- `ai-rag/README.md`
+- `ai-rag/README.en.md`
+- `ai-mcp-theory/01-mcp-client-basics.md`
+- `ai-mcp-theory/01-mcp-client-basics.en.md`
+
+App behavior:
+
+- route same rahega
+- sidebar me ek hi item dikhega
+- user toggle ke hisaab se correct variant dikhaya jayega
+- English missing ho to Hinglish fallback use hoga
 
 </details>
 

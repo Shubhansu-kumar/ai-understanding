@@ -3,7 +3,7 @@
 # 🚀 Local RAG Chatbot — Step 1 (LLM Setup)
 
 ## 🎯 Goal
-Run a **local LLM (AI model)** on your machine (Mac M4 Air)
+Apne machine par **local LLM (AI model)** chalana hai, especially Mac M4 Air par.
 
 ---
 
@@ -11,11 +11,11 @@ Run a **local LLM (AI model)** on your machine (Mac M4 Air)
 
 ## Ollama
 - Runtime / engine
-- Runs LLM models locally
+- Local machine par LLM models chalata hai
 
 ## Llama 3.1
-- Actual AI model (brain)
-- Generates answers
+- Actual AI model
+- Answers generate karta hai
 
 ---
 
@@ -31,7 +31,7 @@ User → Ollama → Llama3.1 → Response
 brew install ollama
 ```
 
-Check version:
+Version check karo:
 ```bash
 ollama --version
 ```
@@ -44,8 +44,8 @@ ollama --version
 ollama serve
 ```
 
-- Starts local server
-- Runs on: http://localhost:11434
+- Local server start hota hai
+- Ye is URL par run karta hai: http://localhost:11434
 
 ---
 
@@ -56,20 +56,20 @@ ollama run llama3.1:8b
 ```
 
 ### Notes:
-- First time → downloads model (~4–5GB)
-- 8B = 8 billion parameters
-- Best for Mac M-series
+- First time model download hoga (~4–5GB)
+- 8B ka matlab 8 billion parameters
+- Mac M-series ke liye ye kaafi practical choice hai
 
 ---
 
 # 💬 Step 1.4 — Test Chat
 
-Type in terminal:
+Terminal me likho:
 ```
 What is RAG?
 ```
 
-If you get an answer → ✅ Success
+Agar answer mil gaya to → ✅ setup successful
 
 ---
 
@@ -86,19 +86,19 @@ curl http://localhost:11434/api/generate -d '{
 
 # 🧠 Behind the Scenes
 
-1. User sends prompt  
-2. Ollama receives request  
-3. Model processes input  
-4. Response is generated  
+1. User prompt bhejta hai  
+2. Ollama request receive karta hai  
+3. Model input process karta hai  
+4. Response generate hota hai  
 
 ---
 
 # 🧱 Final Checklist
 
-- [ ] Ollama installed  
-- [ ] Server running  
-- [ ] Model downloaded  
-- [ ] Chat working  
+- [ ] Ollama install ho gaya  
+- [ ] Server run ho raha hai  
+- [ ] Model download ho gaya  
+- [ ] Chat kaam kar rahi hai  
 
 ---
 
@@ -106,7 +106,7 @@ curl http://localhost:11434/api/generate -d '{
 
 - Ollama = engine  
 - Llama3.1 = brain  
-- Together = local AI system  
+- Dono milkar local AI system banate hain  
 
 ---
 
@@ -114,4 +114,4 @@ curl http://localhost:11434/api/generate -d '{
 
 Step 2 → Embeddings (Text → Vector)
 
-This is where RAG actually begins.
+Yahin se actual RAG flow start hota hai.
