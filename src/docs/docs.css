@@ -143,6 +143,7 @@
   z-index: 5;
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 16px;
   padding: 18px 0;
   margin-bottom: 12px;
@@ -151,10 +152,27 @@
   border-bottom: 1px solid rgba(0, 0, 0, 0.04);
 }
 
+.docs-header-copy,
+.docs-header-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.docs-header-copy {
+  min-width: 0;
+}
+
 .docs-breadcrumb {
   overflow-wrap: anywhere;
   color: var(--muted);
   font-size: 0.92rem;
+}
+
+.docs-language-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
 }
 
 .doc-meta {
@@ -162,6 +180,36 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.language-toggle {
+  display: inline-flex;
+  align-self: flex-end;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.language-toggle-button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.language-toggle-button:hover {
+  color: var(--ink);
+}
+
+.language-toggle-button-active {
+  background: rgba(66, 185, 131, 0.12);
+  color: var(--accent);
 }
 
 .docs-panel {
@@ -624,6 +672,14 @@
   .docs-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .docs-header-actions {
+    width: 100%;
+  }
+
+  .language-toggle {
+    align-self: flex-start;
   }
 
   .doc-meta {

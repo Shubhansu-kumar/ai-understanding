@@ -1,21 +1,27 @@
 name: Deploy To GitHub Pages
 
+# Workflow 2 tarah se chal sakta hai:
+# 1. main branch par push hone par
+# 2. Actions tab se manually run karne par
 on:
   push:
     branches:
       - main
   workflow_dispatch:
 
+# GitHub Pages deploy ke liye ye permissions required hain.
 permissions:
   contents: read
   pages: write
   id-token: write
 
+# Ek time par ek hi Pages deploy active rahe.
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
+  # Pehla job app ko build karke dist/ artifact ready karta hai.
   build:
     runs-on: ubuntu-latest
 
@@ -43,6 +49,7 @@ jobs:
         with:
           path: ./dist
 
+  # Doosra job build job ke output ko GitHub Pages par publish karta hai.
   deploy:
     environment:
       name: github-pages

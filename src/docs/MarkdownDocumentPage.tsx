@@ -11,9 +11,11 @@ import {
 } from './lib/documentPresentation'
 import { NotFoundState } from './PanelState'
 import { useActiveMarkdownDoc } from './useActiveMarkdownDoc'
+import { useDocsLanguage } from './useDocsLanguage'
 
 export function MarkdownDocumentPage() {
   const activeDoc = useActiveMarkdownDoc()
+  const { language } = useDocsLanguage()
 
   if (!activeDoc) {
     return <NotFoundState />
@@ -25,6 +27,7 @@ export function MarkdownDocumentPage() {
   const summary = extractLeadText(activeDoc.content)
   const overviewDoc = findMarkdownDocByRoute(
     getSectionOverviewRoute(activeDoc.sectionId),
+    language,
   )
   const articleClassName = getDocumentArticleClassName(activeDoc)
 
